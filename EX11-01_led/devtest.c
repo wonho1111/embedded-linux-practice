@@ -57,21 +57,22 @@ static struct resource *pads_mem;
 static void led_init(void)
 {
 	/* Implement code */
-
-
+	iowrite32((0x1 << LED_GPIO), (void *)(rio_base + RIO_CLR_OUT));
+	iowrite32((0x1 << LED_GPIO), (void *)(rio_base + RIO_SET_OE));
+	iowrite32((ioread32((void *)(io_base + IO_GPIOn_CTRL(LED_GPIO))) & ~((0xf << 12) | (0x1f << 0))) | (0x5 << 0), (void *)(io_base + IO_GPIOn_CTRL(LED_GPIO)));
+	iowrite32((ioread32((void *)(pads_base + PADS_GPIOn(LED_GPIO))) & ~(0x1 << 7)) | (0x1 << 6), (void *)(pads_base + PADS_GPIOn(LED_GPIO)));
 }
 
 static void led_on(void)
 {
 	/* Implement code */
-
-
+	iowrite32((0x1 << LED_GPIO), (void *)(rio_base + RIO_SET_OUT));
 }
 
 static void led_off(void)
 {
 	/* Implement code */
-
+	iowrite32((0x1 << LED_GPIO), (void *)(rio_base + RIO_CLR_OUT));
 }
 
 static long device_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
@@ -212,21 +213,21 @@ static int __init device_init(void)
 	}
 #endif
 
-	io_base = (unsigned long)ioremap(/* Implement code */);
+	io_base = (unsigned long)ioremap(/* Implement code */IO_PHY_BASE, IO_PHY_SIZE);
 	if (io_base == 0) {
 		printk("devtest: ioremap error\n");
 		ret = -EIO;
 		goto err5;
 	}
 
-	rio_base = (unsigned long)ioremap(/* Implement code */);
+	rio_base = (unsigned long)ioremap(/* Implement code */RIO_PHY_BASE, RIO_PHY_SIZE);
 	if (rio_base == 0) {
 		printk("devtest: ioremap error\n");
 		ret = -EIO;
 		goto err6;
 	}
 
-	pads_base = (unsigned long)ioremap(/* Implement code */);
+	pads_base = (unsigned long)ioremap(/* Implement code */PADS_PHY_BASE, PADS_PHY_SIZE);
 	if (pads_base == 0) {
 		printk("devtest: ioremap error\n");
 		ret = -EIO;

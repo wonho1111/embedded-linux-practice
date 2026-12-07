@@ -80,6 +80,8 @@ static ssize_t device_write(struct file *filp, const char __user *buf, size_t co
 	ssize_t wlen;
 	int minor = iminor(filp->f_path.dentry->d_inode);
 
+	// struct mybuf = 구조체 포인터로 filp 의 private_data를 가져와서 my_buf[minor].wr를 mbuf->wr로 대체 가능
+
 	printk("devtest: device_write (minor = %d)\n", minor);
 
 	/* Implement code */
@@ -124,22 +126,22 @@ static const struct file_operations my_fops = {
 	.unlocked_ioctl = device_ioctl,
 };
 
-static int __init device_init(void)
+static int __init device_init(void) // module_init -> insmod시 호출됨
 {
 	int ret, i;
 
 	printk("devtest: device_init\n");
 	printk("devtest: device_minor_count=%d, buf_size=%d\n", device_minor_count, buf_size);
 
-	devt = MKDEV(device_major, device_minor_start);
-	ret = register_chrdev_region(devt, device_minor_count, "my_buf");
+	devt = MKDEV(device_major, device_minor_start); // 디바이스 번호 생성 (dev_t type)
+	ret = register_chrdev_region(devt, device_minor_count, "my_buf"); // 디바이스 번호 등록
 
 	if(ret < 0) {
 		printk("devtest: can't get major %d\n", device_major);
 		return ret;
 	}
 
-	my_cdev = cdev_alloc();
+	my_cdev = cdev_alloc(); // 문자 디바이스 드라이버 커널 메모리 동적으로 할당
 	my_cdev->ops = &my_fops;
 	my_cdev->owner = THIS_MODULE;
 	ret = cdev_add(my_cdev, devt, device_minor_count);
