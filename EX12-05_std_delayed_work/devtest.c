@@ -56,7 +56,7 @@ static struct resource *rio_mem;
 static struct resource *pads_mem;
 #endif
 
-#define GPIO_BASE 571
+#define GPIO_BASE 569
 #define GPIO_KEY 16
 int irq_key;
 static int irq_enabled = 0;
