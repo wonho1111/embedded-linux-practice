@@ -1,0 +1,28 @@
+1. 실행 방법
+sudo mknod /dev/myhcsr04 c 120 4
+sudo rmmod hcsr04test
+sudo dtoverlay -d . my-hcsr04
+sudo insmod hcsr04test.ko
+sudo ./apptest D 1
+- 실행 결과 예시
+--------------------------
+apptest: /dev/myhcsr04 opened
+apptest: call ioctl() with MY_IOCTL_CMD_GET_DIST
+apptest: return value is 0
+apptest: distence is 1756 us (30.275862 cm)
+apptest: /dev/myhcsr04 closed
+--------------------------
+sudo dmesg | tail
+- 실행 결과 예시
+--------------------------
+[  186.035543] devtest: IRQ 187 is enabled
+[  194.172742] devtest: device_open (minor = 4)
+[  194.172780] devtest: device_ioctl (minor = 4)
+[  194.172781] devtest: MY_IOCTL_CMD_GET_DIST
+[  194.172807] devtest: waiting hcsr04 event
+[  194.175012] devtest: hcsr04_isr(): isr_count = 1
+[  194.176772] devtest: hcsr04_isr(): isr_count = 2
+[  194.176774] devtest: distance = 1756 us
+[  194.176779] devtest: awoken!
+[  194.176797] devtest: device_release
+--------------------------

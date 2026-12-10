@@ -1,0 +1,42 @@
+1. 빌드
+make
+dtc -@ -I dts -O dtb -o my-buzzer.dtbo my-buzzer-overlay.dts
+
+2. 실행 방법
+sudo mknod /dev/mybuzzer c 120 8
+sudo rmmod buzzertest
+sudo dtoverlay -d . my-buzzer
+sudo insmod buzzertest.ko
+sudo ./apptest B SCALE # 도레미파솔라시도
+- 실행 결과 예시
+--------------------------
+apptest: /dev/mybuzzer opened
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_ON (262 Hz)
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_ON (294 Hz)
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_ON (330 Hz)
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_ON (349 Hz)
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_ON (392 Hz)
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_ON (440 Hz)
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_ON (494 Hz)
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_ON (523 Hz)
+apptest: call ioctl() with MY_IOCTL_CMD_BUZZER_OFF
+apptest: return value is 0
+apptest: /dev/mybuzzer closed
+--------------------------
+sudo dmesg | tail
+- 실행 결과 예시
+--------------------------
+[ 2638.659136] devtest: MY_IOCTL_CMD_BUZZER_ON(392 Hz)
+[ 2639.159232] devtest: device_ioctl (minor = 8)
+[ 2639.159240] devtest: MY_IOCTL_CMD_BUZZER_ON(440 Hz)
+[ 2639.659333] devtest: device_ioctl (minor = 8)
+[ 2639.659341] devtest: MY_IOCTL_CMD_BUZZER_ON(494 Hz)
+[ 2640.159435] devtest: device_ioctl (minor = 8)
+[ 2640.159441] devtest: MY_IOCTL_CMD_BUZZER_ON(523 Hz)
+[ 2640.659537] devtest: device_ioctl (minor = 8)
+[ 2640.659544] devtest: MY_IOCTL_CMD_BUZZER_OFF
+[ 2640.659561] devtest: device_release
+--------------------------
+sudo ./apptest B 262 # 도를 계속 울림
+sudo ./apptest B OFF # 멈춤
+
