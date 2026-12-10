@@ -15,3 +15,7 @@
 *.mod.c
 *.symvers
 *.order
+# 시험대비 자료 (로컬 전용)
+exam-prep/
+# 미니프로젝트 자료 (로컬 전용)
+mini-project/
