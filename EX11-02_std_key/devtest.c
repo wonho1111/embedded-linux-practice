@@ -195,12 +195,31 @@ static const struct file_operations my_fops = {
 
 irqreturn_t key_isr(int irq, void *dev_id)
 {
-	/* Implement code */
-	static int count = 0;
-	printk("devtest: %s: count = %d\n", __FUNCTION__, ++count);
+        /* Implement code */
+        static int count;
 
-	return IRQ_HANDLED;
+        printk("devtest: %s(): count = %d\n", __FUNCTION__, ++count);
+#if 0 /* org */
+        return IRQ_HANDLED;
+#else
+        return IRQ_WAKE_THREAD;
+#endif 
 }
+
+#if 0 /* org */
+#else
+irqreturn_t led_thread(int irq, void *dev_id)
+{
+        static int count;
+
+        printk("devtest: %s(): count = %d\n", __FUNCTION__, ++count);
+        led_on();
+        msleep(1000);
+        led_off();
+
+        return IRQ_HANDLED;
+}
+#endif
 
 static int __init device_init(void)
 {
@@ -276,11 +295,19 @@ static int __init device_init(void)
 
 	key_interrupt_init();
 	irq_key = gpio_to_irq(GPIO_BASE + GPIO_KEY);
-	if(request_irq(irq_key, key_isr, IRQF_TRIGGER_FALLING, "key_int", NULL)) {
-		printk("devtest: IRQ %d is not free\n", irq_key);
-		ret = -EIO;
-		goto err8;
-	}
+#if 0 /* org */
+        if(request_irq(irq_key, key_isr, IRQF_TRIGGER_FALLING, "key_int", NULL)) {
+                printk("devtest: IRQ %d is not free\n", irq_key);
+                ret = -EIO;
+                goto err8;
+        }
+#else   
+        if(request_threaded_irq(irq_key, key_isr, led_thread, IRQF_TRIGGER_FALLING, "key_int", NULL)) {
+                printk("devtest: IRQ %d is not free\n", irq_key);
+                ret = -EIO;
+                goto err8;
+        }
+#endif
 	printk("devtest: IRQ %d is enabled\n", irq_key);
 	irq_enabled = 1;
 
